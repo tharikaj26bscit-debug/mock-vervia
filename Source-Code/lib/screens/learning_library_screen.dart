@@ -106,7 +106,9 @@ class LearningLibraryScreen extends StatefulWidget {
 
 class _LearningLibraryScreenState extends State<LearningLibraryScreen> {
   _ResourceType? _selectedType;
+  bool _favoritesOnly = false;
   final Set<String> _expandedIds = {};
+  final Set<String> _favoriteIds = {};
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
@@ -119,11 +121,12 @@ class _LearningLibraryScreenState extends State<LearningLibraryScreen> {
   List<_LibraryItem> get _filtered {
     final trimmed = _query.trim().toLowerCase();
     return _libraryItems.where((item) {
+      final matchesFav = !_favoritesOnly || _favoriteIds.contains(item.id);
       final matchesType = _selectedType == null || item.type == _selectedType;
       final matchesQuery = trimmed.isEmpty ||
           item.title.toLowerCase().contains(trimmed) ||
           item.summary.toLowerCase().contains(trimmed);
-      return matchesType && matchesQuery;
+      return matchesFav && matchesType && matchesQuery;
     }).toList();
   }
 
@@ -165,6 +168,21 @@ class _LearningLibraryScreenState extends State<LearningLibraryScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    avatar: Icon(
+                      _favoritesOnly
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 16,
+                      color: AppTheme.primaryPurple,
+                    ),
+                    label: Text('Favorites (${_favoriteIds.length})'),
+                    selected: _favoritesOnly,
+                    onSelected: (v) => setState(() => _favoritesOnly = v),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
@@ -239,6 +257,28 @@ class _LearningLibraryScreenState extends State<LearningLibraryScreen> {
                                 ),
                               ),
                               const Spacer(),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: _favoriteIds.contains(item.id)
+                                    ? 'Remove from favorites'
+                                    : 'Save to favorites',
+                                onPressed: () => setState(() {
+                                  if (_favoriteIds.contains(item.id)) {
+                                    _favoriteIds.remove(item.id);
+                                  } else {
+                                    _favoriteIds.add(item.id);
+                                  }
+                                }),
+                                icon: Icon(
+                                  _favoriteIds.contains(item.id)
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 20,
+                                  color: _favoriteIds.contains(item.id)
+                                      ? AppTheme.primaryPurple
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                               Icon(
                                 expanded
                                     ? Icons.expand_less_rounded
