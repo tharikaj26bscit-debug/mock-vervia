@@ -12,6 +12,7 @@ import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/vervia_storage.dart';
 import 'theme/app_theme.dart';
 
 enum _AppStage { welcome, login, signup, home }
@@ -32,6 +33,28 @@ class _VerviaAppState extends State<VerviaApp> {
   final Set<String> _bookmarkedIds = {'q1'};
   int _completedMocks = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _hydrateState();
+  }
+
+  Future<void> _hydrateState() async {
+    final practiced = await VerviaStorage.loadPracticed();
+    final bookmarked = await VerviaStorage.loadBookmarked();
+    final mocks = await VerviaStorage.loadCompletedMocks();
+    if (!mounted) return;
+    setState(() {
+      _practicedIds
+        ..clear()
+        ..addAll(practiced);
+      _bookmarkedIds
+        ..clear()
+        ..addAll(bookmarked);
+      _completedMocks = mocks;
+    });
+  }
+
   void _togglePracticed(String id) {
     setState(() {
       if (_practicedIds.contains(id)) {
@@ -40,6 +63,7 @@ class _VerviaAppState extends State<VerviaApp> {
         _practicedIds.add(id);
       }
     });
+    VerviaStorage.savePracticed(_practicedIds);
   }
 
   void _toggleBookmark(String id) {
@@ -50,6 +74,7 @@ class _VerviaAppState extends State<VerviaApp> {
         _bookmarkedIds.add(id);
       }
     });
+    VerviaStorage.saveBookmarked(_bookmarkedIds);
   }
 
   void _completeMock(List<String> questionIds) {
@@ -57,6 +82,8 @@ class _VerviaAppState extends State<VerviaApp> {
       _completedMocks++;
       _practicedIds.addAll(questionIds);
     });
+    VerviaStorage.saveCompletedMocks(_completedMocks);
+    VerviaStorage.savePracticed(_practicedIds);
   }
 
   void _resetProgress() {
@@ -64,6 +91,8 @@ class _VerviaAppState extends State<VerviaApp> {
       _practicedIds.clear();
       _completedMocks = 0;
     });
+    VerviaStorage.savePracticed(_practicedIds);
+    VerviaStorage.saveCompletedMocks(_completedMocks);
   }
 
   @override
@@ -130,7 +159,10 @@ class _VerviaAppState extends State<VerviaApp> {
         onResetProgress: _resetProgress,
       ),
       ProfileScreen(
-        onLogout: () => setState(() => _stage = _AppStage.welcome),
+        onLogout: () {
+          VerviaStorage.clearSession();
+          setState(() => _stage = _AppStage.welcome);
+        },
       ),
     ];
 

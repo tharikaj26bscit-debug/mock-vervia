@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/vervia_storage.dart';
 import '../theme/app_theme.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -44,10 +45,34 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (_formKey.currentState?.validate() ?? false) {
-      widget.onAuthenticated();
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (_isLogin) {
+      final ok = await VerviaStorage.loginUser(
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Incorrect password for this account.'),
+          ),
+        );
+        return;
+      }
+    } else {
+      await VerviaStorage.registerUser(
+        name: _nameController.text.trim(),
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
     }
+    widget.onAuthenticated();
   }
 
   void _switchMode(bool toLogin) {
