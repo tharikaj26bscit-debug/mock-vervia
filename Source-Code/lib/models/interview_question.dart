@@ -125,33 +125,117 @@ const List<InterviewQuestion> sampleQuestions = [
       'Avoid leading with salary or leave in the first round',
     ],
   ),
-  // Technical
+  // Technical (C, C++, Java, Python, HTML/CSS, JavaScript, SQL, DBMS)
   InterviewQuestion(
     id: 'q3',
-    title: 'What is the difference between synchronous and asynchronous execution?',
+    title: '[C] What is the difference between a pointer and an array in C?',
     category: QuestionCategory.technical,
     difficulty: Difficulty.easy,
-    hint: 'Compare blocking vs. non-blocking behavior with a practical example.',
+    hint: 'Compare memory allocation and whether the address can be reassigned.',
     sampleAnswer:
-        'Synchronous code executes tasks sequentially and waits for each to finish before continuing. Asynchronous code allows long-running operations like network calls to run without blocking the main thread, improving responsiveness.',
+        'An array allocates a fixed contiguous block of memory for elements of the same type, and its name acts as a constant address. A pointer is a variable that stores a memory address and can be reassigned to point elsewhere.',
     keyPoints: [
-      'Explain blocking vs. non-blocking',
-      'Mention UI responsiveness or server throughput',
-      'Give a concrete example (e.g., async/await)',
+      'Arrays have fixed size known at allocation',
+      'Pointers can be reassigned and support dynamic memory',
+      'Mention sizeof behavior differs between arrays and pointers',
     ],
   ),
   InterviewQuestion(
     id: 'q4',
-    title: 'How do you optimize a slow database query in production?',
+    title: '[C++] What is a virtual function and why is it used?',
     category: QuestionCategory.technical,
     difficulty: Difficulty.medium,
-    hint: 'Start by measuring before adding indexes or caching.',
+    hint: 'Explain runtime polymorphism using a base-class pointer.',
     sampleAnswer:
-        'I first inspect the execution plan to find full table scans or expensive joins. Then I check indexing on filter and sort columns, eliminate unnecessary selected columns, and introduce pagination or caching where appropriate.',
+        'A virtual function in a base class tells C++ to resolve the call at runtime based on the actual object type rather than the pointer type. It enables runtime polymorphism and clean extensible hierarchies.',
     keyPoints: [
-      'Use EXPLAIN / query plan analysis',
-      'Check composite indexes and cardinality',
-      'Consider pagination or read-through caching',
+      'Enables runtime (dynamic) dispatch',
+      'Used when overriding methods in derived classes',
+      'Internally implemented via vtable/vptr',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q17',
+    title: '[Java] What is the difference between JDK, JRE, and JVM?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.easy,
+    hint: 'Think of them as nested layers: Development → Runtime → Execution.',
+    sampleAnswer:
+        'JVM executes compiled Java bytecode. JRE includes the JVM plus standard libraries needed to run Java apps. JDK includes the JRE along with developer tools like the compiler (javac) and debugger.',
+    keyPoints: [
+      'JVM runs bytecode and enables platform independence',
+      'JRE = JVM + core libraries',
+      'JDK = JRE + compiler and dev tools',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q18',
+    title: '[Python] What is the difference between a list and a tuple?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.easy,
+    hint: 'Focus on mutability, syntax, and common use cases.',
+    sampleAnswer:
+        'A list is mutable (elements can be added, removed, or changed) and uses square brackets []. A tuple is immutable and uses parentheses (), making it slightly faster and safe to use as dictionary keys.',
+    keyPoints: [
+      'Lists are mutable; tuples are immutable',
+      'Tuples are useful for fixed records',
+      'Mention syntax: [] vs ()',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q19',
+    title: '[HTML & CSS] What is the difference between Flexbox and CSS Grid?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.easy,
+    hint: 'Compare 1-dimensional vs. 2-dimensional layouts.',
+    sampleAnswer:
+        'Flexbox is designed for one-dimensional layouts—either a row or a column—making it ideal for navbars and aligned items. CSS Grid is two-dimensional, handling both rows and columns at the same time for full page layouts.',
+    keyPoints: [
+      'Flexbox = 1D (row OR column)',
+      'Grid = 2D (rows AND columns)',
+      'They work well together in modern responsive UIs',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q20',
+    title: '[JavaScript] What is the difference between var, let, and const?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.easy,
+    hint: 'Cover scope, hoisting, and reassignment.',
+    sampleAnswer:
+        'var is function-scoped and hoisted with undefined. let is block-scoped and can be reassigned, while const is also block-scoped and cannot be reassigned after initialization.',
+    keyPoints: [
+      'Prefer const by default and let when reassigning',
+      'Explain block scope vs. function scope',
+      'Mention reassignment rules clearly',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q21',
+    title: '[SQL] What is the difference between INNER JOIN and LEFT JOIN?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.easy,
+    hint: 'Focus on what happens to unmatched rows.',
+    sampleAnswer:
+        'INNER JOIN returns only rows that have matching values in both tables. LEFT JOIN returns all rows from the left table and the matched rows from the right table, filling unmatched right columns with NULL.',
+    keyPoints: [
+      'INNER JOIN keeps only matched pairs',
+      'LEFT JOIN preserves every row from the left table',
+      'Unmatched columns return NULL in LEFT JOIN',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q22',
+    title: '[DBMS] What are ACID properties in a database?',
+    category: QuestionCategory.technical,
+    difficulty: Difficulty.medium,
+    hint: 'Break down the acronym: Atomicity, Consistency, Isolation, Durability.',
+    sampleAnswer:
+        'ACID guarantees reliable transactions: Atomicity (all or nothing), Consistency (valid state transitions), Isolation (concurrent transactions do not interfere), and Durability (committed data survives crashes).',
+    keyPoints: [
+      'Define all four letters clearly',
+      'Use a bank transfer example for intuition',
+      'Explain why transactions need ACID guarantees',
     ],
   ),
   // Coding
