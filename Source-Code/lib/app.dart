@@ -5,6 +5,7 @@ import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mock_screen.dart';
 import 'screens/practice_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
@@ -97,6 +98,9 @@ class _VerviaAppState extends State<VerviaApp> {
         onToggleBookmark: _toggleBookmark,
         onResetProgress: _resetProgress,
       ),
+      ProfileScreen(
+        onLogout: () => setState(() => _stage = _AppStage.welcome),
+      ),
     ];
 
     return MaterialApp(
@@ -146,6 +150,11 @@ class _VerviaAppState extends State<VerviaApp> {
                     icon: Icon(Icons.bar_chart_outlined),
                     selectedIcon: Icon(Icons.bar_chart_rounded),
                     label: 'Progress',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.person_outline_rounded),
+                    selectedIcon: Icon(Icons.person_rounded),
+                    label: 'Profile',
                   ),
                 ],
               ),
