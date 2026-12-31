@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/interview_question.dart';
+import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mock_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
+
+enum _AppStage { welcome, login, signup, home }
 
 class VerviaApp extends StatefulWidget {
   const VerviaApp({super.key});
@@ -17,7 +20,7 @@ class VerviaApp extends StatefulWidget {
 
 class _VerviaAppState extends State<VerviaApp> {
   final ThemeMode _themeMode = ThemeMode.system;
-  bool _showWelcome = true;
+  _AppStage _stage = _AppStage.welcome;
   int _selectedIndex = 0;
   QuestionCategory? _practiceCategory;
   final Set<String> _practicedIds = {'q2', 'q3'};
@@ -102,12 +105,22 @@ class _VerviaAppState extends State<VerviaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: _showWelcome
-          ? WelcomeScreen(
-              onGetStarted: () => setState(() => _showWelcome = false),
-              onLogin: () => setState(() => _showWelcome = false),
-            )
-          : Scaffold(
+      home: switch (_stage) {
+        _AppStage.welcome => WelcomeScreen(
+            onGetStarted: () => setState(() => _stage = _AppStage.signup),
+            onLogin: () => setState(() => _stage = _AppStage.login),
+          ),
+        _AppStage.login => AuthScreen(
+            initialIsLogin: true,
+            onAuthenticated: () => setState(() => _stage = _AppStage.home),
+            onBack: () => setState(() => _stage = _AppStage.welcome),
+          ),
+        _AppStage.signup => AuthScreen(
+            initialIsLogin: false,
+            onAuthenticated: () => setState(() => _stage = _AppStage.home),
+            onBack: () => setState(() => _stage = _AppStage.welcome),
+          ),
+        _AppStage.home => Scaffold(
               body: IndexedStack(index: _selectedIndex, children: destinations),
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _selectedIndex,
@@ -137,6 +150,7 @@ class _VerviaAppState extends State<VerviaApp> {
                 ],
               ),
             ),
+      },
     );
   }
 }
