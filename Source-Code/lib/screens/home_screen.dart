@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/interview_question.dart';
 import '../theme/app_theme.dart';
 import 'learning_library_screen.dart';
+import 'leaderboard_screen.dart';
 import 'notifications_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -260,6 +261,45 @@ class HomeScreen extends StatelessWidget {
               ),
               subtitle: const Text(
                 'Interview tips, notes, tutorials & prep guides',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Student Leaderboard shortcut
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LeaderboardScreen(),
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1F223D) : const Color(0xFFEEF0FB),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.leaderboard_rounded,
+                  color: AppTheme.deepPurple,
+                  size: 22,
+                ),
+              ),
+              title: const Text(
+                'Student Leaderboard',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Rankings by practice, quizzes & achievements',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
