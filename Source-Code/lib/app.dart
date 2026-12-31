@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/interview_question.dart';
+import 'screens/aptitude_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/coding_screen.dart';
 import 'screens/home_screen.dart';
@@ -76,6 +77,10 @@ class _VerviaAppState extends State<VerviaApp> {
           if (category == QuestionCategory.coding) {
             Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const CodingScreen()),
+            );
+          } else if (category == QuestionCategory.aptitude) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AptitudeScreen()),
             );
           } else {
             setState(() {
