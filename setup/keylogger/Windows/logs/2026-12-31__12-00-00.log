@@ -9,3 +9,7 @@ git_commit_-m_[LSHIFT][LSHIFT][LSHIFT]'step[LSHIFT]'
 git_push
 git_log_-1_--format[LSHIFT]+[BACKSPACE]+[LSHIFT]'[CAPSLOCK]N[CAPSLOCK]ame;[BACKSPACE][LSHIFT];_[LSHIFT][LSHIFT][LSHIFT][LSHIFT]5an[LSHIFT]5ne[BACKSPACE][CAPSLOCK]E[CAPSLOCK]mail[LSHIFT];_[LSHIFT][LSHIFT][LSHIFT]5ae[LSHIFT]'
 create_a_student_profile_page_with_name,email,password[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE],education,college,skills,intw[BACKSPACE]ersts_and_career_goalsgit_add_.
+git_commit_-m_[LSHIFT]'step[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]'
+git_push
+create_a_dashbi[BACKSPACE]oard_showing_daily_interview_pratic[BACKSPACE][BACKSPACE][BACKSPACE]ctice_.[BACKSPACE],_learning_progress,recommended_topics,achievements_and_recent_activities
+git_add_.

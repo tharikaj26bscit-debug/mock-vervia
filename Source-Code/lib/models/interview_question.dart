@@ -1,8 +1,10 @@
 enum QuestionCategory {
-  behavioral('Behavioral'),
+  hr('HR'),
   technical('Technical'),
-  systemDesign('System Design'),
-  hr('HR & Culture');
+  coding('Coding'),
+  groupDiscussion('Group Discussion'),
+  communication('Communication'),
+  aptitude('Aptitude');
 
   const QuestionCategory(this.label);
   final String label;
@@ -38,10 +40,11 @@ class InterviewQuestion {
 }
 
 const List<InterviewQuestion> sampleQuestions = [
+  // HR
   InterviewQuestion(
     id: 'q1',
     title: 'Tell me about a time you resolved a conflict within your team.',
-    category: QuestionCategory.behavioral,
+    category: QuestionCategory.hr,
     difficulty: Difficulty.medium,
     hint: 'Use the STAR method: Situation, Task, Action, and Result.',
     sampleAnswer:
@@ -54,18 +57,19 @@ const List<InterviewQuestion> sampleQuestions = [
   ),
   InterviewQuestion(
     id: 'q2',
-    title: 'Describe a project you are most proud of and your exact role.',
-    category: QuestionCategory.behavioral,
+    title: 'Why do you want to work for this company?',
+    category: QuestionCategory.hr,
     difficulty: Difficulty.easy,
-    hint: 'Distinguish between what the team built and what you personally owned.',
+    hint: 'Connect the company mission or product to your own strengths.',
     sampleAnswer:
-        'I led the redesign of our onboarding flow, owning user interviews, prototyping, and rollout metrics. By simplifying five steps into two, activation improved by 22% within the first month.',
+        'I admire how your team simplifies complex workflows for everyday users. My background in building clean, reliable mobile experiences aligns well with your upcoming roadmap.',
     keyPoints: [
-      'Clearly state your individual contribution',
-      'Mention one challenge you overcame',
-      'Quantify the impact if possible',
+      'Reference something specific about the company',
+      'Tie it directly to your skills and goals',
+      'Keep the tone genuine and concise',
     ],
   ),
+  // Technical
   InterviewQuestion(
     id: 'q3',
     title: 'What is the difference between synchronous and asynchronous execution?',
@@ -94,60 +98,120 @@ const List<InterviewQuestion> sampleQuestions = [
       'Consider pagination or read-through caching',
     ],
   ),
+  // Coding
   InterviewQuestion(
     id: 'q5',
-    title: 'Design a URL shortener service like Bitly.',
-    category: QuestionCategory.systemDesign,
-    difficulty: Difficulty.medium,
-    hint: 'Cover read/write ratio, key generation, storage, and caching.',
+    title: 'How would you check if two strings are anagrams in O(n) time?',
+    category: QuestionCategory.coding,
+    difficulty: Difficulty.easy,
+    hint: 'Use a frequency map or fixed-size character count array.',
     sampleAnswer:
-        'Since redirects are heavily read-biased, I would use a base62-encoded unique ID generator for short codes, store mappings in a scalable key-value or SQL store, cache hot URLs in Redis, and serve 301/302 redirects behind a load balancer.',
+        'First verify both strings have equal length. Then count character frequencies for the first string and decrement for the second. If every count returns to zero, the strings are anagrams in O(n) time and O(1) space for fixed alphabets.',
     keyPoints: [
-      'Clarify scale and read/write ratio',
-      'Address collision handling and expiration',
-      'Add caching and analytics asynchronously',
+      'Handle unequal lengths immediately',
+      'Clarify case sensitivity and whitespace rules',
+      'State time and space complexity clearly',
     ],
   ),
   InterviewQuestion(
     id: 'q6',
-    title: 'How would you design a real-time notification system?',
-    category: QuestionCategory.systemDesign,
-    difficulty: Difficulty.hard,
-    hint: 'Think about fan-out, retries, user preferences, and channels.',
+    title: 'Find the first non-repeating character in a string.',
+    category: QuestionCategory.coding,
+    difficulty: Difficulty.medium,
+    hint: 'Make two passes: count occurrences, then find the first count of 1.',
     sampleAnswer:
-        'Use an event producer feeding a message queue, with dedicated workers for push, email, and in-app channels. Respect user preferences, apply exponential backoff on failures, and deduplicate events with idempotency keys.',
+        'Use a hash map to count the frequency of each character in one pass. In a second pass over the original string, return the first character whose count is 1, or indicate none exists.',
     keyPoints: [
-      'Decouple ingestion with a message queue',
-      'Support multiple delivery channels',
-      'Ensure reliability with retries and rate limits',
+      'Preserve original order with a second pass',
+      'Check edge cases like empty or all-duplicate strings',
+      'Discuss O(n) time complexity',
     ],
   ),
+  // Group Discussion
   InterviewQuestion(
     id: 'q7',
-    title: 'Why do you want to work for this company?',
-    category: QuestionCategory.hr,
-    difficulty: Difficulty.easy,
-    hint: 'Connect the company mission or product to your own strengths.',
+    title: 'Will AI replace entry-level software jobs or transform them?',
+    category: QuestionCategory.groupDiscussion,
+    difficulty: Difficulty.medium,
+    hint: 'Take a balanced stance supported by 2 clear examples.',
     sampleAnswer:
-        'I admire how your team simplifies complex workflows for everyday users. My background in building clean, reliable mobile experiences aligns well with your upcoming roadmap, and I want to contribute to products with real impact.',
+        'AI automates repetitive boilerplate and accelerates debugging, but problem framing, system trade-offs, and user empathy remain human strengths. Entry-level roles are shifting toward faster iteration and stronger review skills.',
     keyPoints: [
-      'Reference something specific about the company',
-      'Tie it directly to your skills and goals',
-      'Keep the tone genuine and concise',
+      'Acknowledge both perspectives respectfully',
+      'Invite quieter participants into the discussion',
+      'Summarize the main takeaway at the end',
     ],
   ),
   InterviewQuestion(
     id: 'q8',
-    title: 'Where do you see yourself growing over the next two years?',
-    category: QuestionCategory.hr,
+    title: 'Is remote work better than working from an office for fresh graduates?',
+    category: QuestionCategory.groupDiscussion,
     difficulty: Difficulty.easy,
-    hint: 'Show ambition while staying aligned with the role.',
+    hint: 'Compare mentorship and collaboration against flexibility.',
     sampleAnswer:
-        'In the next two years, I want to deepen my technical ownership, mentor newer teammates, and lead end-to-end features that deliver measurable customer value.',
+        'In-office or hybrid models help fresh graduates build mentorship and team habits quickly, while remote work offers focus and flexibility. A structured hybrid schedule often delivers the best of both worlds.',
     keyPoints: [
-      'Align growth with the role you are interviewing for',
-      'Balance skill mastery and team impact',
-      'Stay realistic and focused',
+      'Stay structured with clear opening and closing points',
+      'Support arguments with practical workplace examples',
+      'Avoid interrupting others',
+    ],
+  ),
+  // Communication
+  InterviewQuestion(
+    id: 'q9',
+    title: 'How do you explain a complex technical issue to a non-technical stakeholder?',
+    category: QuestionCategory.communication,
+    difficulty: Difficulty.easy,
+    hint: 'Avoid jargon and focus on user impact and next steps.',
+    sampleAnswer:
+        'I summarize what happened in plain language, explain how it affects users, and outline the fix and timeline. If needed, I use a simple everyday analogy instead of deep implementation details.',
+    keyPoints: [
+      'Lead with the impact, not the code',
+      'Use clear analogies and concise sentences',
+      'Confirm understanding before closing',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q10',
+    title: 'Walk me through a time you gave constructive feedback to a peer.',
+    category: QuestionCategory.communication,
+    difficulty: Difficulty.medium,
+    hint: 'Focus on specific behavior and supportive tone.',
+    sampleAnswer:
+        'I spoke privately, acknowledged what was going well, and pointed to one concrete example where code reviews were delayed. We agreed on a checklist and turnaround time, which improved our sprint flow.',
+    keyPoints: [
+      'Give feedback privately and respectfully',
+      'Be specific about behavior, not personality',
+      'Offer actionable suggestions',
+    ],
+  ),
+  // Aptitude
+  InterviewQuestion(
+    id: 'q11',
+    title: 'A train 120m long passes a pole in 6 seconds. What is its speed in km/h?',
+    category: QuestionCategory.aptitude,
+    difficulty: Difficulty.easy,
+    hint: 'Speed = Distance / Time, then multiply m/s by 18/5.',
+    sampleAnswer:
+        'Speed = 120m / 6s = 20 m/s. Converting to km/h: 20 × (18/5) = 72 km/h.',
+    keyPoints: [
+      'Distance equals train length when passing a pole',
+      'Convert units carefully using × 18/5',
+      'Double-check arithmetic quickly',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q12',
+    title: 'If 4 workers complete a task in 12 days, how many days will 6 workers take?',
+    category: QuestionCategory.aptitude,
+    difficulty: Difficulty.easy,
+    hint: 'Total work stays constant (inverse proportion).',
+    sampleAnswer:
+        'Total work = 4 × 12 = 48 worker-days. With 6 workers, time = 48 / 6 = 8 days.',
+    keyPoints: [
+      'Calculate total worker-days first',
+      'Recognize inverse proportionality',
+      'Verify reasonableness (more workers = fewer days)',
     ],
   ),
 ];
