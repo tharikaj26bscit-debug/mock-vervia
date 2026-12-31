@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/interview_question.dart';
 import '../theme/app_theme.dart';
+import 'feedback_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({
@@ -61,6 +62,23 @@ class ProgressScreen extends StatelessWidget {
                 child: const Text('Reset'),
               ),
             ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FeedbackScreen(
+                    questions: questions,
+                    practicedIds: practicedIds,
+                    completedMocks: completedMocks,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: const Text('View Interview Feedback'),
+            ),
           ),
           const SizedBox(height: 20),
           Card(
