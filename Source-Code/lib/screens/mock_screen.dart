@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/interview_question.dart';
@@ -36,6 +38,9 @@ class _MockScreenState extends State<MockScreen> {
   bool _inSession = false;
   bool _completed = false;
   bool _showHint = false;
+  bool _isRecording = false;
+  int _recordSeconds = 0;
+  Timer? _recordTimer;
   int _currentIndex = 0;
   List<InterviewQuestion> _sessionQuestions = const [];
   final List<int> _scores = [];
@@ -44,8 +49,39 @@ class _MockScreenState extends State<MockScreen> {
 
   @override
   void dispose() {
+    _recordTimer?.cancel();
     _answerController.dispose();
     super.dispose();
+  }
+
+  void _toggleRecording() {
+    if (_isRecording) {
+      _recordTimer?.cancel();
+      final question = _sessionQuestions[_currentIndex];
+      setState(() {
+        _isRecording = false;
+        if (_answerController.text.trim().isEmpty) {
+          _answerController.text = question.sampleAnswer;
+        }
+      });
+      _getAiFeedback();
+    } else {
+      setState(() {
+        _isRecording = true;
+        _recordSeconds = 0;
+        _currentFeedback = null;
+      });
+      _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() => _recordSeconds++);
+      });
+    }
+  }
+
+  String _formatDuration(int seconds) {
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   void _startSession() {
@@ -154,6 +190,7 @@ class _MockScreenState extends State<MockScreen> {
   }
 
   void _nextQuestion() {
+    _recordTimer?.cancel();
     if (_currentFeedback != null) {
       _scores.add(_currentFeedback!.score);
     }
@@ -161,22 +198,29 @@ class _MockScreenState extends State<MockScreen> {
       setState(() {
         _currentIndex++;
         _showHint = false;
+        _isRecording = false;
+        _recordSeconds = 0;
         _currentFeedback = null;
         _answerController.clear();
       });
     } else {
       widget.onSessionCompleted(_sessionQuestions.map((q) => q.id).toList());
       setState(() {
+        _isRecording = false;
+        _recordSeconds = 0;
         _completed = true;
       });
     }
   }
 
   void _reset() {
+    _recordTimer?.cancel();
     setState(() {
       _inSession = false;
       _completed = false;
       _showHint = false;
+      _isRecording = false;
+      _recordSeconds = 0;
       _currentIndex = 0;
       _scores.clear();
       _currentFeedback = null;
@@ -466,11 +510,77 @@ class _MockScreenState extends State<MockScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          // Voice Interview Practice Card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _isRecording
+                  ? AppTheme.primaryPurple.withValues(alpha: 0.12)
+                  : (isDark ? const Color(0xFF171B30) : Colors.white),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: _isRecording
+                    ? AppTheme.primaryPurple
+                    : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                width: _isRecording ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: _toggleRecording,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      gradient: _isRecording
+                          ? const LinearGradient(
+                              colors: [Color(0xFFDC2626), Color(0xFF9333EA)],
+                            )
+                          : AppTheme.brandGradient,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _isRecording
+                            ? 'Listening... ${_formatDuration(_recordSeconds)}'
+                            : 'Answer with Voice',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _isRecording
+                            ? 'Tap stop to transcribe and get instant feedback.'
+                            : 'Use your microphone to practice speaking out loud.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: _answerController,
             maxLines: 5,
             decoration: InputDecoration(
-              hintText: 'Type your interview answer here...',
+              hintText: 'Or type your interview answer here...',
               alignLabelWithHint: true,
               filled: true,
               fillColor: theme.cardTheme.color,
