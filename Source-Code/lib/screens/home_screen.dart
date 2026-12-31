@@ -12,6 +12,7 @@ class HomeScreen extends StatelessWidget {
     required this.completedMocks,
     required this.onStartMock,
     required this.onOpenCategory,
+    required this.onOpenDailyQuestion,
   });
 
   final int practicedCount;
@@ -20,6 +21,7 @@ class HomeScreen extends StatelessWidget {
   final int completedMocks;
   final VoidCallback onStartMock;
   final ValueChanged<QuestionCategory> onOpenCategory;
+  final VoidCallback onOpenDailyQuestion;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +177,42 @@ class HomeScreen extends StatelessWidget {
                   label: const Text('Start Mock Interview'),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Daily Interview Question shortcut
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: onOpenDailyQuestion,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF231E45) : AppTheme.softPurple,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.today_rounded,
+                  color: AppTheme.primaryPurple,
+                  size: 22,
+                ),
+              ),
+              title: const Text(
+                'Question of the Day',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'One new question, explanation & sample answer daily',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
             ),
           ),
           const SizedBox(height: 20),

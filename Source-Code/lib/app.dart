@@ -4,6 +4,7 @@ import 'models/interview_question.dart';
 import 'screens/aptitude_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/coding_screen.dart';
+import 'screens/daily_question_screen.dart';
 import 'screens/gd_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mock_screen.dart';
@@ -74,6 +75,15 @@ class _VerviaAppState extends State<VerviaApp> {
         bookmarkedCount: _bookmarkedIds.length,
         completedMocks: _completedMocks,
         onStartMock: () => setState(() => _selectedIndex = 2),
+        onOpenDailyQuestion: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DailyQuestionScreen(
+              questions: sampleQuestions,
+              practicedIds: _practicedIds,
+              onTogglePracticed: _togglePracticed,
+            ),
+          ),
+        ),
         onOpenCategory: (category) {
           if (category == QuestionCategory.coding) {
             Navigator.of(context).push(
