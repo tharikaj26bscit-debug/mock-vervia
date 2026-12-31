@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models/interview_question.dart';
 import 'screens/auth_screen.dart';
+import 'screens/coding_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mock_screen.dart';
 import 'screens/practice_screen.dart';
@@ -71,10 +72,18 @@ class _VerviaAppState extends State<VerviaApp> {
         bookmarkedCount: _bookmarkedIds.length,
         completedMocks: _completedMocks,
         onStartMock: () => setState(() => _selectedIndex = 2),
-        onOpenCategory: (category) => setState(() {
-          _practiceCategory = category;
-          _selectedIndex = 1;
-        }),
+        onOpenCategory: (category) {
+          if (category == QuestionCategory.coding) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CodingScreen()),
+            );
+          } else {
+            setState(() {
+              _practiceCategory = category;
+              _selectedIndex = 1;
+            });
+          }
+        },
       ),
       PracticeScreen(
         questions: sampleQuestions,
