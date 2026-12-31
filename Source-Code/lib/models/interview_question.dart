@@ -40,19 +40,19 @@ class InterviewQuestion {
 }
 
 const List<InterviewQuestion> sampleQuestions = [
-  // HR
+  // HR (Beginner-Friendly Common Questions)
   InterviewQuestion(
     id: 'q1',
-    title: 'Tell me about a time you resolved a conflict within your team.',
+    title: 'Tell me about yourself.',
     category: QuestionCategory.hr,
-    difficulty: Difficulty.medium,
-    hint: 'Use the STAR method: Situation, Task, Action, and Result.',
+    difficulty: Difficulty.easy,
+    hint: 'Use a simple Present → Past → Future structure in under 60 seconds.',
     sampleAnswer:
-        'During a product launch, two teammates disagreed on the API schema. I facilitated a short alignment meeting focused on user needs, documented the trade-offs, and guided us to a hybrid approach. We shipped on time and cut integration bugs by 30%.',
+        'I am a final-year IT student passionate about building clean mobile apps. Recently, I developed a study planner project using Flutter and learned how to collaborate with teammates on Git. I am excited to apply these skills in an entry-level developer role and keep growing.',
     keyPoints: [
-      'Stay neutral and focus on the problem',
-      'Highlight active listening and collaboration',
-      'End with a measurable positive outcome',
+      'Keep it professional and relevant to the role',
+      'Highlight one project or achievement',
+      'End with why you are excited about this opportunity',
     ],
   ),
   InterviewQuestion(
@@ -67,6 +67,62 @@ const List<InterviewQuestion> sampleQuestions = [
       'Reference something specific about the company',
       'Tie it directly to your skills and goals',
       'Keep the tone genuine and concise',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q13',
+    title: 'What are your greatest strengths and weaknesses?',
+    category: QuestionCategory.hr,
+    difficulty: Difficulty.easy,
+    hint: 'Pick one real strength with an example and one weakness you are actively improving.',
+    sampleAnswer:
+        'One of my strengths is staying organized under deadlines—breaking big projects into daily tasks helped my team deliver our capstone on time. A weakness I am working on is spending too long perfecting small details; I now set time limits to keep moving forward.',
+    keyPoints: [
+      'Back up your strength with a short example',
+      'Choose a genuine, non-critical weakness',
+      'Show the steps you take to improve it',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q14',
+    title: 'Tell me about a time you resolved a conflict within your team.',
+    category: QuestionCategory.hr,
+    difficulty: Difficulty.medium,
+    hint: 'Use the STAR method: Situation, Task, Action, and Result.',
+    sampleAnswer:
+        'During a product launch, two teammates disagreed on the API schema. I facilitated a short alignment meeting focused on user needs, documented the trade-offs, and guided us to a hybrid approach. We shipped on time and cut integration bugs by 30%.',
+    keyPoints: [
+      'Stay neutral and focus on the problem',
+      'Highlight active listening and collaboration',
+      'End with a measurable positive outcome',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q15',
+    title: 'Where do you see yourself in five years?',
+    category: QuestionCategory.hr,
+    difficulty: Difficulty.easy,
+    hint: 'Show steady growth, learning, and commitment to the field.',
+    sampleAnswer:
+        'In five years, I hope to be a confident software engineer who has built impactful products, deepened my technical foundation, and started mentoring new graduates joining the team.',
+    keyPoints: [
+      'Align your goals with the role and industry',
+      'Focus on skill growth and contribution',
+      'Keep your answer realistic and positive',
+    ],
+  ),
+  InterviewQuestion(
+    id: 'q16',
+    title: 'Do you have any questions for us?',
+    category: QuestionCategory.hr,
+    difficulty: Difficulty.easy,
+    hint: 'Always prepare 1–2 thoughtful questions about the team or learning curve.',
+    sampleAnswer:
+        'Yes! What does a successful first 90 days look like for someone in this role, and how does the team usually mentor new hires?',
+    keyPoints: [
+      'Never say "No, I am good" — show curiosity',
+      'Ask about team culture, growth, or expectations',
+      'Avoid leading with salary or leave in the first round',
     ],
   ),
   // Technical
