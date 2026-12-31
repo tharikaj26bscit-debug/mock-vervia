@@ -22,11 +22,50 @@ class ProgressScreen extends StatelessWidget {
   final ValueChanged<String> onToggleBookmark;
   final VoidCallback onResetProgress;
 
+  static const List<(String, int)> _weeklyScores = [
+    ('Mon', 58),
+    ('Tue', 64),
+    ('Wed', 69),
+    ('Thu', 72),
+    ('Fri', 78),
+    ('Sat', 82),
+    ('Sun', 86),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final bookmarked =
         questions.where((q) => bookmarkedIds.contains(q.id)).toList();
+    final ratio =
+        questions.isEmpty ? 0.0 : practicedIds.length / questions.length;
+    final avgScore =
+        (55 + (ratio * 35) + (completedMocks > 0 ? 6 : 0)).round().clamp(0, 98);
+
+    final historyItems = [
+      (
+        title: 'AI Mock Interview — Mixed',
+        detail: 'Score: $avgScore/100',
+        date: 'Today',
+        icon: Icons.mic_rounded,
+        color: AppTheme.primaryPurple,
+      ),
+      (
+        title: 'Technical Practice — C / Java / SQL',
+        detail: 'Completed 2 questions',
+        date: 'Yesterday',
+        icon: Icons.memory_rounded,
+        color: AppTheme.accentBlue,
+      ),
+      (
+        title: 'Aptitude MCQ Quiz',
+        detail: 'Score: 5/6 (83%)',
+        date: '2d ago',
+        icon: Icons.calculate_rounded,
+        color: const Color(0xFF4F46E5),
+      ),
+    ];
 
     return SafeArea(
       child: ListView(
@@ -39,7 +78,7 @@ class ProgressScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Progress',
+                      'Progress Tracker',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
@@ -47,7 +86,7 @@ class ProgressScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Track category mastery and review saved questions.',
+                      'Scores, completed interviews, and improvement trends.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -63,7 +102,57 @@ class ProgressScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+
+          // Scores & Completed Interviews Summary Card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: AppTheme.brandGradient,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.primaryPurple.withValues(alpha: 0.22),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _HeroMetric(
+                    label: 'Avg Score',
+                    value: '$avgScore%',
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  height: 36,
+                  color: Colors.white.withValues(alpha: 0.25),
+                ),
+                Expanded(
+                  child: _HeroMetric(
+                    label: 'Interviews',
+                    value: '$completedMocks',
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  height: 36,
+                  color: Colors.white.withValues(alpha: 0.25),
+                ),
+                Expanded(
+                  child: _HeroMetric(
+                    label: 'Practiced',
+                    value: '${practicedIds.length}/${questions.length}',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -81,6 +170,94 @@ class ProgressScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+
+          // Improvement Chart Card
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        'Improvement Chart',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF1A2542)
+                              : AppTheme.softBlue,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          '+28% this week',
+                          style: TextStyle(
+                            color: AppTheme.accentBlue,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 132,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: _weeklyScores.map((entry) {
+                        final barHeight = (entry.$2 / 100) * 92;
+                        return Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                '${entry.$2}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                width: 22,
+                                height: barHeight,
+                                decoration: BoxDecoration(
+                                  gradient: AppTheme.brandGradient,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                entry.$1,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Category Mastery
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
@@ -136,10 +313,9 @@ class ProgressScreen extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: value,
                               minHeight: 8,
-                              backgroundColor:
-                                  theme.brightness == Brightness.dark
-                                      ? const Color(0xFF232844)
-                                      : AppTheme.softPurple,
+                              backgroundColor: isDark
+                                  ? const Color(0xFF232844)
+                                  : AppTheme.softPurple,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 value == 1.0
                                     ? AppTheme.accentBlue
@@ -155,7 +331,62 @@ class ProgressScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 20),
+
+          // Practice History
+          Text(
+            'Practice History',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: List.generate(historyItems.length, (index) {
+                final item = historyItems[index];
+                return Column(
+                  children: [
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: item.color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(item.icon, size: 18, color: item.color),
+                      ),
+                      title: Text(
+                        item.title,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        item.detail,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: Text(
+                        item.date,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                    if (index < historyItems.length - 1)
+                      const Divider(height: 1, indent: 56),
+                  ],
+                );
+              }),
+            ),
+          ),
           const SizedBox(height: 22),
+
+          // Saved Questions
           Text(
             'Saved Questions (${bookmarked.length})',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -217,6 +448,40 @@ class ProgressScreen extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _HeroMetric extends StatelessWidget {
+  const _HeroMetric({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.85),
+            fontSize: 12,
+          ),
+        ),
+      ],
     );
   }
 }
