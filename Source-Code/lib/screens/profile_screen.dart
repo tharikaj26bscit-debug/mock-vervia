@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'certificates_screen.dart';
 import 'resume_builder_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -409,6 +410,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               icon: const Icon(Icons.description_outlined, size: 18),
               label: const Text('Build Resume'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CertificatesScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+              label: const Text('Badges & Certificates'),
             ),
           ),
           const SizedBox(height: 10),
