@@ -5,6 +5,7 @@ import 'screens/home_screen.dart';
 import 'screens/mock_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/progress_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 class VerviaApp extends StatefulWidget {
@@ -16,6 +17,7 @@ class VerviaApp extends StatefulWidget {
 
 class _VerviaAppState extends State<VerviaApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  bool _showWelcome = true;
   int _selectedIndex = 0;
   QuestionCategory? _practiceCategory;
   final Set<String> _practicedIds = {'q2', 'q3'};
@@ -100,36 +102,41 @@ class _VerviaAppState extends State<VerviaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) =>
-              setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+      home: _showWelcome
+          ? WelcomeScreen(
+              onGetStarted: () => setState(() => _showWelcome = false),
+              onLogin: () => setState(() => _showWelcome = false),
+            )
+          : Scaffold(
+              body: IndexedStack(index: _selectedIndex, children: destinations),
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) =>
+                    setState(() => _selectedIndex = index),
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home_rounded),
+                    label: 'Home',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.quiz_outlined),
+                    selectedIcon: Icon(Icons.quiz_rounded),
+                    label: 'Practice',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.mic_none_rounded),
+                    selectedIcon: Icon(Icons.mic_rounded),
+                    label: 'Mock',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.bar_chart_outlined),
+                    selectedIcon: Icon(Icons.bar_chart_rounded),
+                    label: 'Progress',
+                  ),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon: Icon(Icons.quiz_rounded),
-              label: 'Practice',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.mic_none_rounded),
-              selectedIcon: Icon(Icons.mic_rounded),
-              label: 'Mock',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bar_chart_outlined),
-              selectedIcon: Icon(Icons.bar_chart_rounded),
-              label: 'Progress',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
