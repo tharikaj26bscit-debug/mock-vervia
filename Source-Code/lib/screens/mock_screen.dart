@@ -3,6 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../models/interview_question.dart';
 import '../theme/app_theme.dart';
 
+class _AnswerFeedback {
+  const _AnswerFeedback({
+    required this.score,
+    required this.summary,
+    required this.strengths,
+    required this.improvements,
+  });
+
+  final int score;
+  final String summary;
+  final List<String> strengths;
+  final List<String> improvements;
+}
+
 class MockScreen extends StatefulWidget {
   const MockScreen({
     super.key,
@@ -24,11 +38,13 @@ class _MockScreenState extends State<MockScreen> {
   bool _showHint = false;
   int _currentIndex = 0;
   List<InterviewQuestion> _sessionQuestions = const [];
-  final TextEditingController _notesController = TextEditingController();
+  final List<int> _scores = [];
+  _AnswerFeedback? _currentFeedback;
+  final TextEditingController _answerController = TextEditingController();
 
   @override
   void dispose() {
-    _notesController.dispose();
+    _answerController.dispose();
     super.dispose();
   }
 
@@ -42,16 +58,111 @@ class _MockScreenState extends State<MockScreen> {
       _showHint = false;
       _completed = false;
       _inSession = true;
-      _notesController.clear();
+      _scores.clear();
+      _currentFeedback = null;
+      _answerController.clear();
+    });
+  }
+
+  _AnswerFeedback _evaluateAnswer(InterviewQuestion question, String raw) {
+    final text = raw.trim();
+    final lower = text.toLowerCase();
+    final words =
+        text.isEmpty ? <String>[] : text.split(RegExp(r'\s+')).toList();
+    final wordCount = words.length;
+
+    // Match meaningful terms from keyPoints and sampleAnswer
+    int matchedPoints = 0;
+    final missingPoints = <String>[];
+    for (final point in question.keyPoints) {
+      final tokens = point
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
+          .split(RegExp(r'\s+'))
+          .where((w) => w.length >= 4)
+          .toList();
+      final hit = tokens.any((token) => lower.contains(token));
+      if (hit) {
+        matchedPoints++;
+      } else {
+        missingPoints.add(point);
+      }
+    }
+
+    int score = 40;
+    if (wordCount >= 12) score += 15;
+    if (wordCount >= 28) score += 10;
+    if (question.keyPoints.isNotEmpty) {
+      score += ((matchedPoints / question.keyPoints.length) * 35).round();
+    }
+    score = score.clamp(20, 98);
+
+    final strengths = <String>[];
+    if (wordCount >= 15) {
+      strengths.add('Clear, well-developed response length ($wordCount words).');
+    } else {
+      strengths.add('Concise attempt—great starting point.');
+    }
+    if (matchedPoints > 0) {
+      strengths.add(
+        'Covered $matchedPoints of ${question.keyPoints.length} key concepts expected for this question.',
+      );
+    }
+
+    final improvements = <String>[];
+    if (wordCount < 15) {
+      improvements.add(
+        'Expand your answer with a brief example or concrete detail.',
+      );
+    }
+    for (final missed in missingPoints.take(2)) {
+      improvements.add('Try to mention: $missed.');
+    }
+    if (improvements.isEmpty) {
+      improvements.add('Strong coverage! Keep practicing delivery out loud.');
+    }
+
+    final summary = score >= 80
+        ? 'Strong answer — confident and well-structured.'
+        : score >= 60
+            ? 'Good foundation — add one more key detail to stand out.'
+            : 'Developing answer — review the key points and sample response below.';
+
+    return _AnswerFeedback(
+      score: score,
+      summary: summary,
+      strengths: strengths,
+      improvements: improvements,
+    );
+  }
+
+  void _getAiFeedback() {
+    final answer = _answerController.text.trim();
+    if (answer.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Type your answer first to receive AI feedback.'),
+        ),
+      );
+      return;
+    }
+    final question = _sessionQuestions[_currentIndex];
+    final feedback = _evaluateAnswer(question, answer);
+    setState(() {
+      _currentFeedback = feedback;
     });
   }
 
   void _nextQuestion() {
+    if (_currentFeedback != null) {
+      _scores.add(_currentFeedback!.score);
+    }
     if (_currentIndex + 1 < _sessionQuestions.length) {
       setState(() {
         _currentIndex++;
         _showHint = false;
-        _notesController.clear();
+        _currentFeedback = null;
+        _answerController.clear();
       });
     } else {
       widget.onSessionCompleted(_sessionQuestions.map((q) => q.id).toList());
@@ -67,15 +178,22 @@ class _MockScreenState extends State<MockScreen> {
       _completed = false;
       _showHint = false;
       _currentIndex = 0;
-      _notesController.clear();
+      _scores.clear();
+      _currentFeedback = null;
+      _answerController.clear();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     if (_completed) {
+      final avgScore = _scores.isEmpty
+          ? 0
+          : (_scores.reduce((a, b) => a + b) / _scores.length).round();
+
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -83,28 +201,39 @@ class _MockScreenState extends State<MockScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
+                width: 88,
+                height: 88,
+                decoration: const BoxDecoration(
                   gradient: AppTheme.brandGradient,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.celebration_rounded,
+                  Icons.auto_awesome_rounded,
                   color: Colors.white,
-                  size: 40,
+                  size: 42,
                 ),
               ),
               const SizedBox(height: 22),
               Text(
-                'Session Complete!',
+                'AI Mock Complete!',
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 8),
+              if (_scores.isNotEmpty) ...[
+                Text(
+                  'Average Score: $avgScore / 100',
+                  style: const TextStyle(
+                    color: AppTheme.primaryPurple,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               Text(
-                'You finished ${_sessionQuestions.length} mock interview questions. Those questions are now marked as practiced.',
+                'You completed ${_sessionQuestions.length} interview questions with instant AI feedback. All session questions are marked as practiced.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -116,7 +245,7 @@ class _MockScreenState extends State<MockScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _reset,
-                  child: const Text('Start Another Mock'),
+                  child: const Text('Start Another AI Mock'),
                 ),
               ),
             ],
@@ -131,7 +260,7 @@ class _MockScreenState extends State<MockScreen> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
             Text(
-              'Mock Interview',
+              'AI Mock Interview',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -139,7 +268,7 @@ class _MockScreenState extends State<MockScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Simulate a calm, structured round with hints and personal answer notes.',
+              'Answer questions one by one and receive instant AI feedback and scoring.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -158,7 +287,7 @@ class _MockScreenState extends State<MockScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Quick Guided Round',
+                          'AI-Powered Interviewer',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -167,7 +296,7 @@ class _MockScreenState extends State<MockScreen> {
                         ),
                         SizedBox(height: 6),
                         Text(
-                          'Pick a focus track below and practice up to 4 questions in one session.',
+                          'Pick a category and get step-by-step questions, scores, strengths, and improvement tips.',
                           style: TextStyle(
                             color: Colors.white70,
                             fontSize: 13,
@@ -185,7 +314,7 @@ class _MockScreenState extends State<MockScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
-                      Icons.mic_rounded,
+                      Icons.auto_awesome_rounded,
                       color: Colors.white,
                       size: 30,
                     ),
@@ -225,7 +354,7 @@ class _MockScreenState extends State<MockScreen> {
               child: FilledButton.icon(
                 onPressed: _startSession,
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Begin Session'),
+                label: const Text('Start AI Interview'),
               ),
             ),
           ],
@@ -235,6 +364,7 @@ class _MockScreenState extends State<MockScreen> {
 
     final question = _sessionQuestions[_currentIndex];
     final progress = (_currentIndex + 1) / _sessionQuestions.length;
+    final feedback = _currentFeedback;
 
     return SafeArea(
       child: ListView(
@@ -273,7 +403,7 @@ class _MockScreenState extends State<MockScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
@@ -281,14 +411,24 @@ class _MockScreenState extends State<MockScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    question.category.label.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppTheme.accentBlue,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 16,
+                        color: AppTheme.primaryPurple,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'AI INTERVIEWER · ${question.category.label.toUpperCase()}',
+                        style: const TextStyle(
+                          color: AppTheme.accentBlue,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -298,7 +438,7 @@ class _MockScreenState extends State<MockScreen> {
                       height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () => setState(() => _showHint = !_showHint),
                     icon: const Icon(Icons.tips_and_updates_outlined, size: 18),
@@ -310,7 +450,7 @@ class _MockScreenState extends State<MockScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: theme.brightness == Brightness.dark
+                        color: isDark
                             ? const Color(0xFF1F2440)
                             : AppTheme.softBlue,
                         borderRadius: BorderRadius.circular(14),
@@ -325,12 +465,12 @@ class _MockScreenState extends State<MockScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           TextField(
-            controller: _notesController,
+            controller: _answerController,
             maxLines: 5,
             decoration: InputDecoration(
-              hintText: 'Draft your talking points here...',
+              hintText: 'Type your interview answer here...',
               alignLabelWithHint: true,
               filled: true,
               fillColor: theme.cardTheme.color,
@@ -342,23 +482,172 @@ class _MockScreenState extends State<MockScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _nextQuestion,
-              icon: Icon(
-                _currentIndex + 1 < _sessionQuestions.length
-                    ? Icons.arrow_forward_rounded
-                    : Icons.check_rounded,
+          const SizedBox(height: 14),
+          if (feedback == null)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _getAiFeedback,
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: const Text('Get AI Feedback'),
               ),
-              label: Text(
-                _currentIndex + 1 < _sessionQuestions.length
-                    ? 'Next Question'
-                    : 'Finish Session',
+            )
+          else ...[
+            // AI Feedback Card
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.brandGradient,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Score: ${feedback.score}/100',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'AI Feedback',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      feedback.summary,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Strengths',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppTheme.accentBlue,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    ...feedback.strengths.map(
+                      (s) => Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 16,
+                              color: AppTheme.accentBlue,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(s, style: theme.textTheme.bodySmall),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Improvements',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppTheme.primaryPurple,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    ...feedback.improvements.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.lightbulb_rounded,
+                              size: 16,
+                              color: AppTheme.primaryPurple,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child:
+                                  Text(item, style: theme.textTheme.bodySmall),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1F2440)
+                            : AppTheme.softBlue,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Sample Answer',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: AppTheme.accentBlue,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            question.sampleAnswer,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _nextQuestion,
+                icon: Icon(
+                  _currentIndex + 1 < _sessionQuestions.length
+                      ? Icons.arrow_forward_rounded
+                      : Icons.check_rounded,
+                ),
+                label: Text(
+                  _currentIndex + 1 < _sessionQuestions.length
+                      ? 'Next Question'
+                      : 'Finish Session',
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
