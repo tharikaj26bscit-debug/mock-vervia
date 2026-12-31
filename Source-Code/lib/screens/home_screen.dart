@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/interview_question.dart';
 import '../theme/app_theme.dart';
 import 'learning_library_screen.dart';
+import 'notifications_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -98,6 +99,16 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NotificationsScreen(),
+                  ),
+                ),
+                tooltip: 'Notifications',
+                icon: const Icon(Icons.notifications_outlined),
               ),
             ],
           ),
