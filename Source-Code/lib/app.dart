@@ -1,33 +1,101 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'models/interview_question.dart';
+import 'screens/home_screen.dart';
+import 'screens/mock_screen.dart';
+import 'screens/practice_screen.dart';
+import 'screens/progress_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class VerviaApp extends StatefulWidget {
+  const VerviaApp({super.key});
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<VerviaApp> createState() => _VerviaAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
+class _VerviaAppState extends State<VerviaApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  QuestionCategory? _practiceCategory;
+  final Set<String> _practicedIds = {'q2', 'q3'};
+  final Set<String> _bookmarkedIds = {'q1'};
+  int _completedMocks = 0;
+
+  void _togglePracticed(String id) {
+    setState(() {
+      if (_practicedIds.contains(id)) {
+        _practicedIds.remove(id);
+      } else {
+        _practicedIds.add(id);
+      }
+    });
+  }
+
+  void _toggleBookmark(String id) {
+    setState(() {
+      if (_bookmarkedIds.contains(id)) {
+        _bookmarkedIds.remove(id);
+      } else {
+        _bookmarkedIds.add(id);
+      }
+    });
+  }
+
+  void _completeMock(List<String> questionIds) {
+    setState(() {
+      _completedMocks++;
+      _practicedIds.addAll(questionIds);
+    });
+  }
+
+  void _resetProgress() {
+    setState(() {
+      _practicedIds.clear();
+      _completedMocks = 0;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+      HomeScreen(
+        practicedCount: _practicedIds.length,
+        totalQuestions: sampleQuestions.length,
+        bookmarkedCount: _bookmarkedIds.length,
+        completedMocks: _completedMocks,
+        onStartMock: () => setState(() => _selectedIndex = 2),
+        onOpenCategory: (category) => setState(() {
+          _practiceCategory = category;
+          _selectedIndex = 1;
+        }),
+      ),
+      PracticeScreen(
+        questions: sampleQuestions,
+        selectedCategory: _practiceCategory,
+        onCategoryChanged: (category) =>
+            setState(() => _practiceCategory = category),
+        practicedIds: _practicedIds,
+        bookmarkedIds: _bookmarkedIds,
+        onTogglePracticed: _togglePracticed,
+        onToggleBookmark: _toggleBookmark,
+      ),
+      MockScreen(
+        questions: sampleQuestions,
+        onSessionCompleted: _completeMock,
+      ),
+      ProgressScreen(
+        questions: sampleQuestions,
+        practicedIds: _practicedIds,
+        bookmarkedIds: _bookmarkedIds,
+        completedMocks: _completedMocks,
+        onToggleBookmark: _toggleBookmark,
+        onResetProgress: _resetProgress,
+      ),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'Vervia',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -36,12 +104,29 @@ class _RainWaterAppState extends State<RainWaterApp> {
         body: IndexedStack(index: _selectedIndex, children: destinations),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz_rounded),
+              label: 'Practice',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.mic_none_rounded),
+              selectedIcon: Icon(Icons.mic_rounded),
+              label: 'Mock',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_outlined),
+              selectedIcon: Icon(Icons.bar_chart_rounded),
+              label: 'Progress',
+            ),
           ],
         ),
       ),
