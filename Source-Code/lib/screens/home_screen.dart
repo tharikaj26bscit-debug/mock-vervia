@@ -32,6 +32,7 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
+          // Header
           Row(
             children: [
               Container(
@@ -60,7 +61,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Interview Prep Studio',
+                      'Interview Prep Dashboard',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isDark ? Colors.white60 : AppTheme.textSecondary,
                       ),
@@ -80,7 +81,9 @@ class HomeScreen extends StatelessWidget {
                     Icon(
                       Icons.local_fire_department_rounded,
                       size: 16,
-                      color: isDark ? const Color(0xFFA78BFA) : AppTheme.primaryPurple,
+                      color: isDark
+                          ? const Color(0xFFA78BFA)
+                          : AppTheme.primaryPurple,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -95,8 +98,9 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          // Hero CTA card
+          const SizedBox(height: 22),
+
+          // 1. Daily Interview Practice Hero Card
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
@@ -114,13 +118,14 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
-                    'DAILY READINESS',
+                    'DAILY INTERVIEW PRACTICE',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,
@@ -155,7 +160,8 @@ class HomeScreen extends StatelessWidget {
                     value: progress,
                     minHeight: 8,
                     backgroundColor: Colors.white.withValues(alpha: 0.24),
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -172,7 +178,15 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          // Quick metrics row
+
+          // 2. Learning Progress
+          Text(
+            'Learning Progress',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -181,7 +195,8 @@ class HomeScreen extends StatelessWidget {
                   label: 'Practiced',
                   value: '$practicedCount',
                   tint: AppTheme.accentBlue,
-                  bgTint: isDark ? const Color(0xFF1A2542) : AppTheme.softBlue,
+                  bgTint:
+                      isDark ? const Color(0xFF1A2542) : AppTheme.softBlue,
                 ),
               ),
               const SizedBox(width: 12),
@@ -191,7 +206,8 @@ class HomeScreen extends StatelessWidget {
                   label: 'Saved',
                   value: '$bookmarkedCount',
                   tint: AppTheme.primaryPurple,
-                  bgTint: isDark ? const Color(0xFF231E45) : AppTheme.softPurple,
+                  bgTint:
+                      isDark ? const Color(0xFF231E45) : AppTheme.softPurple,
                 ),
               ),
               const SizedBox(width: 12),
@@ -201,14 +217,18 @@ class HomeScreen extends StatelessWidget {
                   label: 'Mocks',
                   value: '$completedMocks',
                   tint: AppTheme.deepPurple,
-                  bgTint: isDark ? const Color(0xFF1F223D) : const Color(0xFFEEF0FB),
+                  bgTint: isDark
+                      ? const Color(0xFF1F223D)
+                      : const Color(0xFFEEF0FB),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 24),
+
+          // 3. Recommended Topics
           Text(
-            'Explore Tracks',
+            'Recommended Topics',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -251,6 +271,95 @@ class HomeScreen extends StatelessWidget {
                 onTap: () => onOpenCategory(QuestionCategory.hr),
               ),
             ],
+          ),
+          const SizedBox(height: 24),
+
+          // 4. Achievements
+          Text(
+            'Achievements',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 108,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _AchievementCard(
+                  icon: Icons.star_rounded,
+                  title: 'First Step',
+                  subtitle: 'Started prep',
+                  unlocked: practicedCount > 0,
+                  color: AppTheme.primaryPurple,
+                ),
+                const SizedBox(width: 12),
+                _AchievementCard(
+                  icon: Icons.local_fire_department_rounded,
+                  title: '5-Day Streak',
+                  subtitle: 'Consistent',
+                  unlocked: true,
+                  color: AppTheme.accentBlue,
+                ),
+                const SizedBox(width: 12),
+                _AchievementCard(
+                  icon: Icons.mic_rounded,
+                  title: 'Mock Ready',
+                  subtitle: 'Finish 1 mock',
+                  unlocked: completedMocks > 0,
+                  color: const Color(0xFF4F46E5),
+                ),
+                const SizedBox(width: 12),
+                _AchievementCard(
+                  icon: Icons.bookmark_added_rounded,
+                  title: 'Smart Saver',
+                  subtitle: 'Save 1+ topic',
+                  unlocked: bookmarkedCount > 0,
+                  color: const Color(0xFF1D4ED8),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // 5. Recent Activities
+          Text(
+            'Recent Activities',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _ActivityTile(
+                  icon: Icons.check_circle_rounded,
+                  color: AppTheme.accentBlue,
+                  title: 'Practiced a Technical question',
+                  subtitle: 'Sync vs. asynchronous execution',
+                  time: 'Today',
+                ),
+                const Divider(height: 1, indent: 56),
+                _ActivityTile(
+                  icon: Icons.bookmark_rounded,
+                  color: AppTheme.primaryPurple,
+                  title: 'Saved a Behavioral question',
+                  subtitle: 'Resolving team conflict (STAR)',
+                  time: 'Yesterday',
+                ),
+                const Divider(height: 1, indent: 56),
+                _ActivityTile(
+                  icon: Icons.person_rounded,
+                  color: const Color(0xFF4F46E5),
+                  title: 'Updated Student Profile',
+                  subtitle: 'Added skills and career goals',
+                  time: '2d ago',
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -370,6 +479,123 @@ class _CategoryCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AchievementCard extends StatelessWidget {
+  const _AchievementCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.unlocked,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool unlocked;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveColor =
+        unlocked ? color : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45);
+
+    return SizedBox(
+      width: 126,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: effectiveColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: effectiveColor),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivityTile extends StatelessWidget {
+  const _ActivityTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.time,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 18, color: color),
+      ),
+      title: Text(
+        title,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      trailing: Text(
+        time,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontSize: 11,
         ),
       ),
     );
