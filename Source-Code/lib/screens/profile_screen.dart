@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'certificates_screen.dart';
 import 'resume_builder_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -211,9 +212,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: const Icon(Icons.edit_outlined),
               ),
               IconButton(
-                onPressed: widget.onLogout,
-                tooltip: 'Log Out',
-                icon: const Icon(Icons.logout_rounded),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(onLogout: widget.onLogout),
+                  ),
+                ),
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
               ),
             ],
           ),
