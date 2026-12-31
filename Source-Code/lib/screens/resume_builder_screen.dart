@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'resume_analyzer_screen.dart';
 
 class ResumeBuilderScreen extends StatefulWidget {
   const ResumeBuilderScreen({super.key});
@@ -74,6 +75,17 @@ class _ResumeBuilderScreenState extends State<ResumeBuilderScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Resume Builder'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ResumeAnalyzerScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: const Text('Analyze'),
+          ),
+        ],
       ),
       body: Column(
         children: [
