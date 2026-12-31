@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/interview_question.dart';
 import '../theme/app_theme.dart';
+import 'learning_library_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -209,6 +210,45 @@ class HomeScreen extends StatelessWidget {
               ),
               subtitle: const Text(
                 'One new question, explanation & sample answer daily',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Learning Library shortcut
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LearningLibraryScreen(),
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1A2542) : AppTheme.softBlue,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.menu_book_rounded,
+                  color: AppTheme.accentBlue,
+                  size: 22,
+                ),
+              ),
+              title: const Text(
+                'Learning Library',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Interview tips, notes, tutorials & prep guides',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
